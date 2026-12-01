@@ -52,15 +52,15 @@ try {
   await page.waitForFunction(() => document.querySelectorAll('#files .file').length === 2);
   assert.match(await page.locator('#nfiles').innerText(), /2 of 2/);
 
+  await page.locator('[data-preview="1"]').click();
+  assert.equal(await page.locator('#pageviewer').evaluate(el => el.classList.contains('open')), true);
+  await page.locator('#viewerClose').click();
   await page.locator('#go2').click();
   assert.equal(await page.locator('#s2').evaluate(el => el.classList.contains('on')), true);
   assert.match(await page.locator('#sheetinfo').innerText(), /2 images on one A4/);
   await page.locator('[data-edit="crop"]').click();
   await page.locator('#auto').click();
   await page.locator('#cropSize').evaluate(el => { el.value = '75'; el.dispatchEvent(new Event('input', { bubbles: true })); });
-  await page.locator('[data-preview="1"]').click();
-  assert.equal(await page.locator('#pageviewer').evaluate(el => el.classList.contains('open')), true);
-  await page.locator('#viewerClose').click();
 
   await page.locator('#go3').click();
   await page.locator('#pay [data-v="Cash"]').click();
