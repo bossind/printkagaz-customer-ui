@@ -1,4 +1,4 @@
-name: Deploy PrintKagaz UI Preview
+name: Validate and Deploy PrintKagaz Customer UI
 on:
   push:
     branches: [main]
@@ -11,7 +11,23 @@ concurrency:
   group: pages
   cancel-in-progress: true
 jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install browser test runner
+        run: npm install --no-save --no-package-lock playwright@1.55.0
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Validate HTML and JavaScript
+        run: node scripts/validate.mjs
+      - name: Run mobile browser smoke test
+        run: node tests/smoke.mjs
   deploy:
+    needs: validate
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
