@@ -42,7 +42,8 @@ try {
   assert.match(await page.locator('#picker').getAttribute('accept'), /application\/pdf/);
   assert.equal(await page.locator('.sticky').isVisible(), true);
 
-  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/pS8AAAAASUVORK5CYII=', 'base64');
+  const pngBase64 = await page.evaluate(() => { const canvas = document.createElement('canvas'); canvas.width = 100; canvas.height = 140; const context = canvas.getContext('2d'); context.fillStyle = '#fff'; context.fillRect(0, 0, 100, 140); context.fillStyle = '#111'; context.fillRect(10, 10, 80, 120); return canvas.toDataURL('image/png').split(',')[1]; });
+  const png = Buffer.from(pngBase64, 'base64');
   const pdf = Buffer.from('%PDF-1.4\n% smoke test\n');
   await page.locator('#picker').setInputFiles([
     { name: 'sample.png', mimeType: 'image/png', buffer: png },
