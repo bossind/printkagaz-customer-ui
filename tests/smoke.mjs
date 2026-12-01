@@ -56,7 +56,7 @@ try {
   assert.match(await page.locator('#sheetinfo').innerText(), /2 images on one A4/);
   await page.locator('[data-edit="crop"]').click();
   await page.locator('#auto').click();
-  await page.locator('#cropSize').fill('75');
+  await page.locator('#cropSize').evaluate(el => { el.value = '75'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   await page.locator('[data-preview="1"]').click();
   assert.equal(await page.locator('#pageviewer').evaluate(el => el.classList.contains('open')), true);
   await page.locator('#viewerClose').click();
@@ -74,7 +74,19 @@ try {
 
   await page.locator('#again').click();
   assert.equal(await page.locator('#s1').evaluate(el => el.classList.contains('on')), true);
-  console.log('PASS: mobile upload (image + PDF page rendering), camera input, A4 two-up preview, crop controls, page viewer, cash order review, customer-only pending tracking, hidden sticky footer, and reset.');
+  await page.locator('#picker').setInputFiles({ name: 'upi-sample.png', mimeType: 'image/png', buffer: png });
+  await page.waitForFunction(() => document.querySelectorAll('#files .file').length === 1);
+  await page.locator('#go2').click();
+  await page.locator('#go3').click();
+  await page.locator('#go4').click();
+  await page.locator('#placeOrder').click();
+  assert.equal(await page.locator('#s5').evaluate(el => el.classList.contains('on')), true);
+  await page.locator('#payNow').click();
+  assert.equal(await page.locator('#s5').evaluate(el => el.classList.contains('on')), true, 'Pay Now demo notice must not falsely mark payment as received');
+  await page.locator('#claimPaid').click();
+  assert.equal(await page.locator('#s6').evaluate(el => el.classList.contains('on')), true);
+  assert.match(await page.locator('#statusPill').innerText(), /PENDING APPROVAL/);
+  console.log('PASS: mobile upload (image + PDF page rendering), camera input, A4 two-up preview, crop controls, page viewer, cash order review, UPI demo claim, customer-only pending tracking, hidden sticky footer, and reset.');
 } finally {
   if (browser) await browser.close();
   await new Promise(resolveClose => server.close(resolveClose));
