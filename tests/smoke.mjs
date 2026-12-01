@@ -15,6 +15,8 @@ let browser;
 try {
   browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+  const pageErrors = [];
+  page.on('pageerror', error => pageErrors.push(error.message));
   await page.route('https://cdnjs.cloudflare.com/**', route => route.abort());
   await page.addInitScript(() => {
     window.pdfjsLib = {
@@ -70,7 +72,12 @@ try {
   await page.waitForFunction(() => document.querySelector('#pay [data-v="Cash"]').classList.contains('sel'));
   await page.locator('#go4').click();
   assert.match(await page.locator('#receipt').innerText(), /Cash/);
-  await page.locator('#placeOrder').click();
+  const placeOrderButton = page.locator('#placeOrder');
+  console.log('Place order handler attached:', await placeOrderButton.evaluate(el => typeof el.onclick === 'function'));
+  await placeOrderButton.click();
+  await page.waitForTimeout(250);
+  console.log('Tracking diagnostic:', JSON.stringify(await page.evaluate(() => ({ screens: [...document.querySelectorAll('.screen')].map(el => ({ id: el.id, on: el.classList.contains('on') })), payment: document.querySelector('#receipt').innerText, status: document.querySelector('#statusPill').innerText }))));
+  console.log('Page errors:', JSON.stringify(pageErrors));
   await page.waitForFunction(() => document.querySelector('#s6').classList.contains('on'));
   assert.equal(await page.locator('#s6').evaluate(el => el.classList.contains('on')), true);
   assert.match(await page.locator('#statusPill').innerText(), /PENDING APPROVAL/);
