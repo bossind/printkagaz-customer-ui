@@ -64,8 +64,11 @@ try {
 
   await page.locator('#go3').click();
   await page.locator('#pay [data-v="Cash"]').click();
+  await page.waitForFunction(() => document.querySelector('#pay [data-v="Cash"]').classList.contains('sel'));
   await page.locator('#go4').click();
+  assert.match(await page.locator('#receipt').innerText(), /Cash/);
   await page.locator('#placeOrder').click();
+  await page.waitForFunction(() => document.querySelector('#s6').classList.contains('on'));
   assert.equal(await page.locator('#s6').evaluate(el => el.classList.contains('on')), true);
   assert.match(await page.locator('#statusPill').innerText(), /PENDING APPROVAL/);
   assert.equal(await page.locator('.sticky').isVisible(), false);
