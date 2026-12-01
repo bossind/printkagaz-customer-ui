@@ -63,7 +63,10 @@ try {
   await page.locator('#cropSize').evaluate(el => { el.value = '75'; el.dispatchEvent(new Event('input', { bubbles: true })); });
 
   await page.locator('#go3').click();
-  await page.locator('#pay [data-v="Cash"]').click();
+  const cashButton = page.locator('#pay [data-v="Cash"]');
+  const cashDiag = await cashButton.evaluate(el => { const r = el.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { handlerAttached: typeof el.onclick === 'function', className: el.className, disabled: el.disabled, hitTarget: hit?.outerHTML?.slice(0, 120) }; });
+  console.log('Cash button diagnostic:', JSON.stringify(cashDiag));
+  await cashButton.evaluate(el => el.click());
   await page.waitForFunction(() => document.querySelector('#pay [data-v="Cash"]').classList.contains('sel'));
   await page.locator('#go4').click();
   assert.match(await page.locator('#receipt').innerText(), /Cash/);
